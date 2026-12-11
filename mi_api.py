@@ -84,21 +84,18 @@ def on_message(client: NewClient, message: MessageEv):
 def interrumpir(*_):
     client.disconnect()
 
-qr_actual = None
+qr_png_bytes = None
 
-@client.event(QREv)
-def on_qr(_: NewClient, evento: QREv):
-    global qr_actual
-    qr_actual = evento.Codes[0]
+@client.qr
+def on_qr(_: NewClient, data_qr: bytes):
+    global qr_png_bytes
+    qr_png_bytes = data_qr
 
 @app.get("/qr")
 def ver_qr():
-    if not qr_actual:
+    if not qr_png_bytes:
         return {"estado": "Esperando QR o ya connectado"}
-    img = qrcode.make(qr_actual)
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return Response(content=buf.getvalue(), media_type="image/png")
+    return Response(content=qr_png_bytes, media_type="image/png")
 
 if __name__ == "__main__":
     threading.Thread(target=client.connect, daemon=True).start()
