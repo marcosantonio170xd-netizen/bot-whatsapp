@@ -83,7 +83,7 @@ def iniciar_bot():
     threading.Thread(target=client.connect, daemon=True).start()
     time.sleep(3)
     codigo =client.PairPhone("521XXXXXXXXXX", show_push_notification= True)
-    print(f"CODIGO DE VINCULACION: {codigo}")
+    print(f"CODIGO DE VINCULACION: {codigo}", flush=True)
 
 if __name__ == "__main__":
     threading.Thread(target=client.connect, daemon=True).start()
