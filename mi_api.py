@@ -79,7 +79,10 @@ def on_message(client: NewClient, message: MessageEv):
 def interrumpir(*_):
     client.disconnect()
 
-
+def iniciar_bot():
+    client.PairPhone("521XXXXXXXXXX", show_push_notification= True)
+    client.connect()
+    
 if __name__ == "__main__":
     threading.Thread(target=client.connect, daemon=True).start()
     uvicorn.run(app, host="0.0.0.0", port=8000)
