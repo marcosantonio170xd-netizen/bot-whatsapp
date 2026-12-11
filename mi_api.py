@@ -8,6 +8,13 @@ import os
 from google import genai
 import requests
 from dotenv import load_dotenv
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/")
+def estado():
+    return {"bot": "activo"}
 
 def responder(pregunta):   
     load_dotenv()
@@ -63,14 +70,16 @@ def on_message(client: NewClient, message: MessageEv):
     print(f"mensaje: {remitente}: {texto}")
 
     if texto_limpio.startswith(":"):
-        pregunta = texto_limpio.replace("pregunta:", "").strip()
+        pregunta = texto_limpio.replace(":", "").strip()
         salida= responder(pregunta)
         client.reply_message(salida, message)
 
 def interrumpir(*_):
     client.disconnect()
 
-signal.signal(signal.SIGINT, interrumpir)
-client.connect()
-while True:
-    time.sleep(1)    
+
+if __name__ == "__main__":
+    threading.Thread(target=client.connect, daemon=True).start()
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+
+  
