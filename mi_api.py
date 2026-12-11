@@ -1,6 +1,6 @@
 import logging
 import signal
-from neonize.client import NewClient
+from neonize.client import ClientName, NewClient
 from neonize.events import ConnectedEv, MessageEv, PairStatusEv, QREv, event
 from neonize.utils import log
 import time
@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 import threading
 import uvicorn
-from neonize.proto.waCommon_pd2 import ClientName
+
 
 app = FastAPI()
 
