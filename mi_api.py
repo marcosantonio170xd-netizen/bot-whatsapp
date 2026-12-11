@@ -80,9 +80,11 @@ def interrumpir(*_):
     client.disconnect()
 
 def iniciar_bot():
-    client.PairPhone("521XXXXXXXXXX", show_push_notification= True)
-    client.connect()
-    
+    threading.Thread(target=client.connect, daemon=True).start()
+    time.sleep(3)
+    codigo =client.PairPhone("521XXXXXXXXXX", show_push_notification= True)
+    print(f"CODIGO DE VINCULACION: {codigo}")
+
 if __name__ == "__main__":
     threading.Thread(target=client.connect, daemon=True).start()
     uvicorn.run(app, host="0.0.0.0", port=8000)
