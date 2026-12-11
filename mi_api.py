@@ -11,6 +11,10 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 import threading
 import uvicorn
+import io
+import qrcode
+from fastapi.responses import Response
+from neonize.events import ConnectedEv, MessageEv, QREv
 
 
 app = FastAPI()
@@ -80,11 +84,21 @@ def on_message(client: NewClient, message: MessageEv):
 def interrumpir(*_):
     client.disconnect()
 
-def iniciar_bot():
-    threading.Thread(target=client.connect, daemon=True).start()
-    time.sleep(3)
-    codigo =client.PairPhone("5219982043307", show_push_notification= True, client_name = ClientName.LINUX,)
-    print(f"CODIGO DE VINCULACION: {codigo}", flush=True)
+qr_actual = None
+
+@client.event(QREv)
+def on_qr(_: NewClient, evento: QREv):
+    global qr_actual
+    qr_actual = evento.Codes[0]
+
+@app.get("/qr")
+def ver_qr():
+    if not qr_actual:
+        return {"estado": "Esperando QR o ya connectado"}
+    img = qrcode.make(qr_actual)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return Response(content=buf.getvalue(), media_type="image/png")
 
 if __name__ == "__main__":
     threading.Thread(target=client.connect, daemon=True).start()
