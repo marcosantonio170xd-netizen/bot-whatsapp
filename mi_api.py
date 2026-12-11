@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 import threading
 import uvicorn
+from neonize.proto.waCommon_pd2 import ClientName
 
 app = FastAPI()
 
@@ -82,7 +83,7 @@ def interrumpir(*_):
 def iniciar_bot():
     threading.Thread(target=client.connect, daemon=True).start()
     time.sleep(3)
-    codigo =client.PairPhone("521XXXXXXXXXX", show_push_notification= True)
+    codigo =client.PairPhone("5219982043307", show_push_notification= True, client_name = ClientName.LINUX,)
     print(f"CODIGO DE VINCULACION: {codigo}", flush=True)
 
 if __name__ == "__main__":
