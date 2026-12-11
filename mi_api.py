@@ -9,6 +9,8 @@ from google import genai
 import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI
+import threading
+import uvicorn
 
 app = FastAPI()
 
