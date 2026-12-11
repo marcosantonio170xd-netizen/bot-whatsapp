@@ -1,0 +1,76 @@
+import logging
+import signal
+from neonize.client import NewClient
+from neonize.events import ConnectedEv, MessageEv, PairStatusEv, QREv, event
+from neonize.utils import log
+import time
+import os
+from google import genai
+import requests
+from dotenv import load_dotenv
+
+def responder(pregunta):   
+    load_dotenv()
+    client = genai.Client(api_key= os.getenv("GEMIN_api_KEY"))
+    interaction= client.interactions.create(
+        model="gemini-3.5-flash-lite",
+        input=pregunta
+    )
+
+    salida=interaction.output_text
+    return salida
+
+log.setLevel(logging.INFO)
+client = NewClient("db.sqlite3")
+
+NUMEROS_PERMITIDOS = {
+    "127964289200235",
+    "182781309096069",
+    "231258823078112",
+    "81952539435132"
+}
+
+@client.event(ConnectedEv)
+def on_connected(_: NewClient, __: ConnectedEv):
+    print("Bot conectado a WhatApp con exito")
+
+@client.event(PairStatusEv)
+def on_pair_status(_:NewClient, message: PairStatusEv):
+    print(f"seccion vinculada al numero :{message.ID.User}")
+
+@client.event(MessageEv)
+def on_message(client: NewClient, message: MessageEv):
+    source = message.Info.MessageSource
+
+    if source.IsGroup:
+        return
+
+    remitente = source.Sender.User
+    if remitente not in NUMEROS_PERMITIDOS:
+        print(remitente)
+        return
+
+    texto = (
+        message.Message.conversation
+        or message.Message.extendedTextMessage.text)
+
+    if not texto:
+        return
+    
+    chat_id = source.Chat
+    texto_limpio = texto.strip().lower()
+
+    print(f"mensaje: {remitente}: {texto}")
+
+    if texto_limpio.startswith(":"):
+        pregunta = texto_limpio.replace("pregunta:", "").strip()
+        salida= responder(pregunta)
+        client.reply_message(salida, message)
+
+def interrumpir(*_):
+    client.disconnect()
+
+signal.signal(signal.SIGINT, interrumpir)
+client.connect()
+while True:
+    time.sleep(1)    

@@ -1,0 +1,4 @@
+neonize
+google-genai
+requests
+python-dotenv
