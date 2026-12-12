@@ -25,7 +25,7 @@ def estado():
 
 def responder(pregunta):   
     load_dotenv()
-    client = genai.Client(api_key= os.getenv("GEMIN_api_KEY"))
+    client = genai.Client(api_key= os.getenv("GEMIN_API_KEY"))
     interaction= client.interactions.create(
         model="gemini-3.5-flash-lite",
         input=pregunta
