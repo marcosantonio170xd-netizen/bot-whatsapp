@@ -100,6 +100,10 @@ def ver_qr():
     img.save(buf, format="PNG")
     return Response(content=buf.getvalue(), media_type="image/png")
 
+@app.api_route("/", methods=["GET", "HEAD"])
+def health_check():
+    return {"status": "ok"}
+
 if __name__ == "__main__":
     threading.Thread(target=client.connect, daemon=True).start()
     uvicorn.run(app, host="0.0.0.0", port=8000)
